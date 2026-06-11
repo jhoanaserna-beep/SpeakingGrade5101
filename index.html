@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Asia Speaking Challenge!</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #FF9800;
+            --accent: #2196F3;
+            --bg: #f0f8ff;
+            --card: #ffffff;
+            --text: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            /* Prevents unwanted delays or double-tap zoom on iOS devices */
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px 15px;
+            width: 100%;
+            max-width: 500px; /* Perfect sizing for both phones and tablets */
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            text-align: center;
+            border: 4px solid #ffd54f;
+        }
+
+        h1 {
+            color: #e65100;
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .instruction {
+            font-size: 15px;
+            color: #555;
+            background: #fff9c4;
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px dashed #fbc02d;
+            line-height: 1.3;
+        }
+
+        .setup-select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: 3px solid #b2dfdb;
+            margin-bottom: 15px;
+            background-color: #fff;
+            -webkit-appearance: none; /* Uniform styling on iOS mobile devices */
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 5px;
+            text-align: left;
+            color: #00796b;
+        }
+
+        /* Dialogue Box - Flexbox wrap handles small screens flawlessly */
+        .speech-bubble {
+            background: #f9f9f9;
+            border-radius: 20px;
+            padding: 25px 15px 15px 15px;
+            margin: 20px 0 15px 0;
+            min-height: 120px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            border: 4px solid var(--accent);
+            position: relative;
+        }
+
+        .role-badge {
+            position: absolute;
+            top: -14px;
+            left: 15px;
+            background: var(--accent);
+            color: white;
+            padding: 3px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Word Sizing customized for small screen accuracy */
+        .clickable-word {
+            font-size: 22px; 
+            font-weight: bold;
+            color: #bbb;
+            padding: 6px 10px; /* Generous touch zone size for fingers */
+            margin: 2px 0;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+            display: inline-block;
+        }
+
+        @media (min-width: 600px) {
+            .clickable-word { font-size: 26px; padding: 6px 12px; }
+            h1 { font-size: 28px; }
+            .container { max-width: 650px; padding: 25px; }
+        }
+
+        .clickable-word.ready-to-read {
+            color: #333;
+            background: #ededed;
+        }
+
+        .clickable-word.current-target {
+            background: #fff59d;
+            border: 2px dashed #fbc02d;
+            color: #000;
+        }
+
+        .clickable-word.read-correctly {
+            color: #ffffff !important;
+            background-color: #4CAF50 !important;
+            border: none !important;
+            transform: scale(1.03);
+        }
+
+        /* Responsive Action Buttons */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #2e7d32;
+            transition: all 0.05s;
+            margin: 8px;
+            display: inline-block;
+            width: 85%; /* Fits comfortably inside narrow mobile viewports */
+            max-width: 280px;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #2e7d32;
+        }
+
+        .btn-speak {
+            background-color: #e91e63;
+            box-shadow: 0 4px 0 #c2185b;
+        }
+        .btn-speak:active { box-shadow: 0 1px 0 #c2185b; }
+
+        .btn-stop {
+            background-color: #ff9800;
+            box-shadow: 0 4px 0 #e65100;
+        }
+        .btn-stop:active { box-shadow: 0 1px 0 #e65100; }
+
+        .disabled {
+            background-color: #cccccc !important;
+            box-shadow: 0 4px 0 #999999 !important;
+            color: #666666 !important;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .stars {
+            font-size: 38px;
+            color: #ffb300;
+            margin: 10px 0;
+        }
+
+        .score {
+            font-size: 70px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 5px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background-color: #ddd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            width: 20%;
+            height: 12px;
+            background-color: var(--primary);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<!-- SCREEN 1: SETUP -->
+<div class="container" id="screen-setup">
+    <h1>🗣️ Asia Speaking Game!</h1>
+    <div class="instruction">Choose a country and place. Then get ready to speak out loud!</div>
+    
+    <label for="country">1. Country:</label>
+    <select id="country" class="setup-select">
+        <option value="the Philippines 🇵🇭">the Philippines 🇵🇭</option>
+        <option value="India 🇮🇳">India 🇮🇳</option>
+        <option value="Japan 🇯🇵">Japan 🇯🇵</option>
+        <option value="South Korea 🇰🇷">South Korea 🇰🇷</option>
+        <option value="Thailand 🇹🇭">Thailand 🇹🇭</option>
+    </select>
+
+    <label for="place">2. Famous Place:</label>
+    <select id="place" class="setup-select"></select>
+
+    <button class="btn" onclick="startGame()">START 🚀</button>
+</div>
+
+<!-- SCREEN 2: THE SPEAKING TASK -->
+<div class="container hidden" id="screen-game">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div id="turn-instruction" style="font-size: 15px; font-weight: bold; color: #555; min-height: 40px;">Press the pink button to start!</div>
+
+    <div class="speech-bubble" id="bubble-container">
+        <div class="role-badge" id="role-badge">Person A</div>
+        <div id="dialogue-words-container" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%;"></div>
+    </div>
+
+    <!-- Buttons stack cleanly on thin mobile phone aspect ratios -->
+    <button class="btn btn-speak" id="btn-start-talk" onclick="startSpeaking()">🗣️ START SPEAKING</button>
+    <button class="btn btn-stop disabled hidden" id="btn-stop-talk" onclick="stopSpeaking()">🛑 FINISH LINE</button>
+    <button class="btn hidden" id="btn-next" onclick="nextLine()">NEXT LINE ➡️</button>
+</div>
+
+<!-- SCREEN 3: SCORING & FEEDBACK -->
+<div class="container hidden" id="screen-score">
+    <h1>🎉 Speaking Finished! 🎉</h1>
+    <p style="font-size: 18px;">Your final speaking score:</p>
+    
+    <div class="stars" id="final-stars">⭐⭐⭐⭐⭐</div>
+    <div class="score" id="final-score">100</div>
+    <h2 id="feedback-text" style="color: #ff9800; font-size: 22px; margin: 10px 0;">Fantastic Speaking!</h2>
+
+    <button class="btn" onclick="location.reload()">PLAY AGAIN 🔄</button>
+</div>
+
+<script>
+    const placesMap = {
+        "the Philippines 🇵🇭": ["the Chocolate Hills", "Boracay Beach", "Manila Ocean Park"],
+        "India 🇮🇳": ["the Taj Mahal", "the Golden Temple", "the Lotus Temple"],
+        "Japan 🇯🇵": ["Mount Fuji", "Tokyo Disneyland", "Osaka Castle"],
+        "South Korea 🇰🇷": ["Gyeongbokgung Palace", "N Seoul Tower", "Jeju Island"],
+        "Thailand 🇹🇭": ["the Grand Palace", "Chiang Mai Temple", "Phuket Beach"]
+    };
+
+    const countrySelect = document.getElementById('country');
+    const placeSelect = document.getElementById('place');
+    
+    function updatePlaces() {
+        placeSelect.innerHTML = "";
+        placesMap[countrySelect.value].forEach(p => {
+            let opt = document.createElement('option');
+            opt.value = p; opt.innerText = p;
+            placeSelect.appendChild(opt);
+        });
+    }
+    countrySelect.addEventListener('change', updatePlaces);
+    updatePlaces();
+
+    let country = "";
+    let place = "";
+    let currentLine = 0;
+    let lines = [];
+    let currentWordIndex = 0;
+    let totalMistakes = 0;
+    let isSpeakingActive = false;
+
+    function startGame() {
+        country = countrySelect.value;
+        place = placeSelect.value;
+
+        lines = [
+            { role: "Person A 🧑‍🚀", color: "#2196F3", words: ["Do", "you", "know", country, "?"] },
+            { role: "Person B 👩‍🎨", color: "#9c27b0", words: ["Yes!", country, "is", "a", "country", "in", "Asia."] },
+            { role: "Person A 🧑‍🚀", color: "#2196F3", words: ["What", "famous", "place", "is", "in", country, "?"] },
+            { role: "Person B 👩‍🎨", color: "#9c27b0", words: [place, "is", "a", "famous", "place", "in", country, "."] },
+            { role: "Person A 🧑‍🚀", color: "#2196F3", words: ["Wow!", "I", "want", "to", "visit", "it."] }
+        ];
+
+        document.getElementById('screen-setup').classList.add('hidden');
+        document.getElementById('screen-game').classList.remove('hidden');
+        showLine();
+    }
+
+    function showLine() {
+        document.getElementById('progress').style.width = ((currentLine + 1) / 5 * 100) + "%";
+        
+        const lineData = lines[currentLine];
+        const badge = document.getElementById('role-badge');
+        const bubble = document.getElementById('bubble-container');
+        const container = document.getElementById('dialogue-words-container');
+        
+        badge.innerText = lineData.role;
+        badge.style.backgroundColor = lineData.color;
+        bubble.style.borderColor = lineData.color;
+        
+        container.innerHTML = "";
+        currentWordIndex = 0;
+        isSpeakingActive = false;
+
+        lineData.words.forEach((word, index) => {
+            let span = document.createElement('span');
+            span.className = "clickable-word";
+            span.innerText = word;
+            span.id = `word-${index}`;
+            
+            span.addEventListener('click', () => {
+                if (!isSpeakingActive) return;
+                
+                if (index === currentWordIndex) {
+                    span.classList.remove('current-target');
+                    span.classList.add('read-correctly');
+                    currentWordIndex++;
+                    updateTargetWord();
+                } else if (index > currentWordIndex) {
+                    totalMistakes++;
+                    span.style.backgroundColor = "#ffcdd2";
+                    setTimeout(() => { if(!span.classList.contains('read-correctly')) span.style.backgroundColor = ''; }, 400);
+                }
+            });
+
+            container.appendChild(span);
+        });
+
+        document.getElementById('btn-start-talk').classList.remove('hidden');
+        document.getElementById('btn-stop-talk').classList.add('hidden');
+        document.getElementById('btn-stop-talk').classList.add('disabled');
+        document.getElementById('btn-next').classList.add('hidden');
+        document.getElementById('turn-instruction').innerText = `👉 ${lineData.role}: Tap START, then read and tap words!`;
+    }
+
+    function startSpeaking() {
+        isSpeakingActive = true;
+        document.getElementById('btn-start-talk').classList.add('hidden');
+        document.getElementById('btn-stop-talk').classList.remove('hidden');
+        document.getElementById('turn-instruction').innerText = "🗣️ Read out loud and tap each word!";
+        
+        const words = lines[currentLine].words;
+        for(let i=0; i<words.length; i++) {
+            document.getElementById(`word-${i}`).classList.add('ready-to-read');
+        }
+        updateTargetWord();
+    }
+
+    function updateTargetWord() {
+        const words = lines[currentLine].words;
+        
+        for(let i=0; i<words.length; i++) {
+            document.getElementById(`word-${i}`).classList.remove('current-target');
+        }
+
+        if (currentWordIndex < words.length) {
+            document.getElementById(`word-${currentWordIndex}`).classList.add('current-target');
+        } else {
+            document.getElementById('btn-stop-talk').classList.remove('disabled');
+            document.getElementById('turn-instruction').innerText = "🎉 Good! Click FINISH LINE.";
+        }
+    }
+
+    function stopSpeaking() {
+        document.getElementById('btn-stop-talk').classList.add('hidden');
+        document.getElementById('btn-next').classList.remove('hidden');
+        document.getElementById('turn-instruction').innerText = "Line complete! Press NEXT.";
+    }
+
+    function nextLine() {
+        currentLine++;
+        if (currentLine < 5) {
+            showLine();
+        } else {
+            showScoreScreen();
+        }
+    }
+
+    function showScoreScreen() {
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-score').classList.remove('hidden');
+
+        let score = 100 - (totalMistakes * 4);
+        if (score < 50) score = 50;
+
+        document.getElementById('final-score').innerText = score;
+
+        let stars = document.getElementById('final-stars');
+        let text = document.getElementById('feedback-text');
+
+        if (score >= 95) {
+            stars.innerText = "⭐⭐⭐⭐⭐";
+            text.innerText = "Superstar Speaker! 🌟";
+            text.style.color = "#2e7d32";
+        } else if (score >= 80) {
+            stars.innerText = "⭐⭐⭐⭐";
+            text.innerText = "Great Speaking! 🎉";
+            text.style.color = "#1565c0";
+        } else {
+            stars.innerText = "⭐⭐⭐";
+            text.innerText = "Good Try! Watch carefully! 👍";
+            text.style.color = "#ef6c00";
+        }
+    }
+</script>
+
+</body>
+</html>
